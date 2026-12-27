@@ -1,15 +1,15 @@
-import Link from "next/link"
+import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import type { Post } from "@/lib/content"
-import { formatDate } from "@/lib/format"
+} from "@/components/ui/card";
+import type { Post } from "@/lib/content";
+import { formatDate } from "@/lib/format";
 
 export function PostCard({ post }: { post: Post }) {
   return (
@@ -36,7 +36,7 @@ export function PostCard({ post }: { post: Post }) {
         </CardContent>
       </Card>
     </Link>
-  )
+  );
 }
 
 export function PostGrid({ posts }: { posts: Post[] }) {
@@ -46,5 +46,5 @@ export function PostGrid({ posts }: { posts: Post[] }) {
         <PostCard key={post.slug} post={post} />
       ))}
     </div>
-  )
+  );
 }

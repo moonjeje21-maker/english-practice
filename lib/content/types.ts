@@ -1,12 +1,12 @@
 export interface Post {
-  slug: string
-  title: string
-  description: string
+  slug: string;
+  title: string;
+  description: string;
   /** ISO 날짜 (YYYY-MM-DD) */
-  date: string
-  tags: string[]
+  date: string;
+  tags: string[];
   /** 본문. 문단은 빈 줄(\n\n)로 구분합니다. */
-  body: string
+  body: string;
 }
 
 /**
@@ -14,6 +14,6 @@ export interface Post {
  * 새 소스(Contentful, Sanity, Notion, Airtable 등)는 이 모양만 맞추면 됩니다.
  */
 export interface ContentAdapter {
-  getPosts(): Promise<Post[]>
-  getPostBySlug(slug: string): Promise<Post | null>
+  getPosts(): Promise<Post[]>;
+  getPostBySlug(slug: string): Promise<Post | null>;
 }

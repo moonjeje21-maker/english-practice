@@ -8,8 +8,8 @@ export default function BlogLoading() {
         <Skeleton className="h-5 w-64" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
-          <Skeleton key={index} className="h-44 rounded-xl" />
+        {["first", "second", "third"].map((key) => (
+          <Skeleton key={key} className="h-44 rounded-xl" />
         ))}
       </div>
     </div>

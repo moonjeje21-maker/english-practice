@@ -22,15 +22,18 @@ function isAuthorized(request: Request): boolean {
 export async function POST(request: Request) {
   if (!process.env.REVALIDATE_SECRET) {
     return Response.json(
-      { revalidated: false, message: "REVALIDATE_SECRET이 설정되지 않았습니다." },
-      { status: 503 }
+      {
+        revalidated: false,
+        message: "REVALIDATE_SECRET이 설정되지 않았습니다.",
+      },
+      { status: 503 },
     );
   }
 
   if (!isAuthorized(request)) {
     return Response.json(
       { revalidated: false, message: "인증에 실패했습니다." },
-      { status: 401 }
+      { status: 401 },
     );
   }
 

@@ -4,14 +4,15 @@
 
 ## 기술 스택
 
-| 기술 | 버전 | 용도 |
-| --- | --- | --- |
-| [Next.js](https://nextjs.org/docs) | 16 (App Router, Turbopack, Cache Components) | 프레임워크 |
-| [TypeScript](https://www.typescriptlang.org/docs/) | 5 | 언어 |
-| [Tailwind CSS](https://tailwindcss.com/docs) | 4 | 스타일링 |
-| [shadcn/ui](https://ui.shadcn.com/docs) | Base UI 기반 | UI 컴포넌트 |
-| [Lucide React](https://lucide.dev) | 1 | 아이콘 |
-| [next-themes](https://github.com/pacocoursey/next-themes) | 0.4 | 다크 모드 |
+| 기술                                                      | 버전                                         | 용도        |
+| --------------------------------------------------------- | -------------------------------------------- | ----------- |
+| [Next.js](https://nextjs.org/docs)                        | 16 (App Router, Turbopack, Cache Components) | 프레임워크  |
+| [TypeScript](https://www.typescriptlang.org/docs/)        | 7                                            | 언어        |
+| [Tailwind CSS](https://tailwindcss.com/docs)              | 4                                            | 스타일링    |
+| [shadcn/ui](https://ui.shadcn.com/docs)                   | Base UI 기반                                 | UI 컴포넌트 |
+| [Lucide React](https://lucide.dev)                        | 1                                            | 아이콘      |
+| [Biome](https://biomejs.dev)                              | 2                                            | 린트, 포맷  |
+| [next-themes](https://github.com/pacocoursey/next-themes) | 0.4                                          | 다크 모드   |
 
 ## 시작하기
 
@@ -27,13 +28,14 @@ npm run dev
 
 ## 명령어
 
-| 명령어 | 설명 |
-| --- | --- |
-| `npm run dev` | 개발 서버 실행 |
-| `npm run build` | 프로덕션 빌드 |
-| `npm start` | 빌드 결과 실행 |
-| `npm run lint` | ESLint 검사 (`next build`는 린트를 실행하지 않습니다) |
-| `npm run typecheck` | 라우트 타입 생성 후 타입 검사 |
+| 명령어              | 설명                                                           |
+| ------------------- | -------------------------------------------------------------- |
+| `npm run dev`       | 개발 서버 실행                                                 |
+| `npm run build`     | 프로덕션 빌드                                                  |
+| `npm start`         | 빌드 결과 실행                                                 |
+| `npm run lint`      | Biome 린트·포맷 검사 (`next build`는 린트를 실행하지 않습니다) |
+| `npm run format`    | Biome으로 코드 포맷 정리                                       |
+| `npm run typecheck` | 라우트 타입 생성 후 타입 검사                                  |
 
 ## 폴더 구조
 
@@ -73,21 +75,25 @@ npx shadcn@latest add tabs
 이 프로젝트의 shadcn/ui는 Base UI 기반입니다. Radix 기반 예제와 다른 점이 하나 있습니다. 다른 요소로 렌더링할 때 `asChild` 대신 `render`를 씁니다.
 
 ```tsx
-<DropdownMenuTrigger render={<Button variant="outline" />}>열기</DropdownMenuTrigger>
+<DropdownMenuTrigger render={<Button variant="outline" />}>
+  열기
+</DropdownMenuTrigger>;
 ```
 
 링크를 버튼 모양으로 만들 때는 `buttonVariants`를 씁니다.
 
 ```tsx
-<Link href="/blog" className={buttonVariants({ size: "lg" })}>블로그</Link>
+<Link href="/blog" className={buttonVariants({ size: "lg" })}>
+  블로그
+</Link>;
 ```
 
 알림은 어디서든 `toast.add()`로 띄웁니다.
 
 ```tsx
-import { toast } from "@/components/ui/toast"
+import { toast } from "@/components/ui/toast";
 
-toast.add({ type: "success", title: "저장했습니다" })
+toast.add({ type: "success", title: "저장했습니다" });
 ```
 
 ## 데이터 계층
@@ -95,7 +101,7 @@ toast.add({ type: "success", title: "저장했습니다" })
 페이지는 `lib/content`의 두 함수만 호출합니다.
 
 ```ts
-import { getPosts, getPostBySlug } from "@/lib/content"
+import { getPosts, getPostBySlug } from "@/lib/content";
 ```
 
 두 함수는 `'use cache'`로 캐시되며(유지 시간 `hours`), `posts` 태그가 붙어 있습니다.
@@ -139,4 +145,5 @@ curl -X POST http://localhost:3000/api/revalidate \
 
 - **`params`는 Promise입니다.** `const { slug } = await params`로 받습니다.
 - **존재하지 않는 글 주소는 HTTP 200으로 응답합니다.** 404 화면과 `noindex` 메타 태그는 정상적으로 나갑니다. Cache Components에서 화면 전송이 시작된 뒤에는 상태 코드를 바꿀 수 없기 때문이며, Next.js 공식 동작입니다. 상태 코드 404가 꼭 필요하면 `proxy.ts`에서 처리하세요.
+- **에디터는 TypeScript 6 서버를 씁니다.** 명령줄의 `tsc`와 빌드는 TypeScript 7을 쓰지만, Next.js 에디터 플러그인(서버 컴포넌트에서 `useState` 사용 경고 등)은 TypeScript 7 네이티브 서버에서 동작하지 않습니다. 그래서 `.vscode/settings.json`에서 네이티브 서버를 꺼 두었고, VS Code는 내장된 TypeScript 6 서버로 플러그인을 실행합니다.
 - **Next.js 16은 이전 버전과 다른 점이 많습니다.** 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 문서를 확인하세요(`AGENTS.md` 참고).

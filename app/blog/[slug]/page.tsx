@@ -1,7 +1,7 @@
+import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeftIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { getPostBySlug, getPosts } from "@/lib/content";
@@ -65,6 +65,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       </header>
       <div className="flex flex-col gap-4 leading-7">
         {post.body.split("\n\n").map((paragraph, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: 문단은 순서가 바뀌지 않는 정적 목록입니다.
           <p key={index}>{paragraph}</p>
         ))}
       </div>

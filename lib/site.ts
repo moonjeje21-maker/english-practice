@@ -10,4 +10,4 @@ export const siteConfig = {
     { href: "/", label: "홈" },
     { href: "/blog", label: "블로그" },
   ],
-} as const
+} as const;

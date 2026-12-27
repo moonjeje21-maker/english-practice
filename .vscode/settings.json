@@ -1,0 +1,6 @@
+{
+  // Next.js 에디터 플러그인(tsconfig.json의 "plugins": [{ "name": "next" }])은
+  // 기존 TypeScript 서버에서만 동작합니다. TypeScript 7 네이티브 서버를 켜면
+  // 플러그인의 검사(서버 컴포넌트에서 useState 사용 등)가 표시되지 않습니다.
+  "js/ts.experimental.useTsgo": false
+}

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   ArrowRightIcon,
   DatabaseIcon,
@@ -6,6 +5,7 @@ import {
   PaletteIcon,
   ZapIcon,
 } from "lucide-react";
+import Link from "next/link";
 
 import { PostGrid } from "@/components/post-card";
 import { ToastDemo } from "@/components/toast-demo";

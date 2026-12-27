@@ -1,14 +1,14 @@
-import posts from "@/content/posts.json"
+import posts from "@/content/posts.json";
 
-import type { ContentAdapter, Post } from "../types"
+import type { ContentAdapter, Post } from "../types";
 
-const allPosts: Post[] = posts
+const allPosts: Post[] = posts;
 
 export const jsonAdapter: ContentAdapter = {
   async getPosts() {
-    return allPosts
+    return allPosts;
   },
   async getPostBySlug(slug) {
-    return allPosts.find((post) => post.slug === slug) ?? null
+    return allPosts.find((post) => post.slug === slug) ?? null;
   },
-}
+};

@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/toast"
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 
 export function ToastDemo() {
   return (
@@ -18,5 +18,5 @@ export function ToastDemo() {
     >
       알림 띄워 보기
     </Button>
-  )
+  );
 }

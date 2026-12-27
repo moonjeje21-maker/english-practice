@@ -1,8 +1,8 @@
-import Link from "next/link"
+import Link from "next/link";
 
-import { MobileNav } from "@/components/layout/mobile-nav"
-import { ModeToggle } from "@/components/mode-toggle"
-import { siteConfig } from "@/lib/site"
+import { MobileNav } from "@/components/layout/mobile-nav";
+import { ModeToggle } from "@/components/mode-toggle";
+import { siteConfig } from "@/lib/site";
 
 export function Header() {
   return (
@@ -28,5 +28,5 @@ export function Header() {
         </div>
       </div>
     </header>
-  )
+  );
 }

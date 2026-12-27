@@ -1,4 +1,4 @@
-import { siteConfig } from "@/lib/site"
+import { siteConfig } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -8,5 +8,5 @@ export function Footer() {
         <p>Next.js · Tailwind CSS · shadcn/ui</p>
       </div>
     </footer>
-  )
+  );
 }
