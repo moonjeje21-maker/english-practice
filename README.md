@@ -1,0 +1,142 @@
+# Starter Kit
+
+웹 개발을 바로 시작할 수 있는 Next.js 스타터 킷입니다.
+
+## 기술 스택
+
+| 기술 | 버전 | 용도 |
+| --- | --- | --- |
+| [Next.js](https://nextjs.org/docs) | 16 (App Router, Turbopack, Cache Components) | 프레임워크 |
+| [TypeScript](https://www.typescriptlang.org/docs/) | 5 | 언어 |
+| [Tailwind CSS](https://tailwindcss.com/docs) | 4 | 스타일링 |
+| [shadcn/ui](https://ui.shadcn.com/docs) | Base UI 기반 | UI 컴포넌트 |
+| [Lucide React](https://lucide.dev) | 1 | 아이콘 |
+| [next-themes](https://github.com/pacocoursey/next-themes) | 0.4 | 다크 모드 |
+
+## 시작하기
+
+Node.js 20.18.1 이상이 필요합니다.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+브라우저에서 http://localhost:3000 을 엽니다.
+
+## 명령어
+
+| 명령어 | 설명 |
+| --- | --- |
+| `npm run dev` | 개발 서버 실행 |
+| `npm run build` | 프로덕션 빌드 |
+| `npm start` | 빌드 결과 실행 |
+| `npm run lint` | ESLint 검사 (`next build`는 린트를 실행하지 않습니다) |
+| `npm run typecheck` | 라우트 타입 생성 후 타입 검사 |
+
+## 폴더 구조
+
+```
+app/
+  layout.tsx            # 공통 레이아웃 (테마, 헤더, 푸터, 알림)
+  page.tsx              # 랜딩 페이지
+  blog/                 # 목록, 상세([slug]), 로딩 화면
+  api/revalidate/       # 캐시 재검증 API
+  error.tsx             # 에러 화면
+  not-found.tsx         # 404 화면
+  sitemap.ts, robots.ts
+components/
+  ui/                   # shadcn/ui 컴포넌트
+  layout/               # 헤더, 푸터, 모바일 메뉴
+  theme-provider.tsx, mode-toggle.tsx
+lib/
+  site.ts               # 사이트 이름, 설명, 메뉴
+  content/              # 데이터 계층
+content/
+  posts.json            # 샘플 데이터
+```
+
+## 새 프로젝트로 바꾸는 순서
+
+1. `lib/site.ts`에서 사이트 이름, 설명, 메뉴를 수정합니다.
+2. `content/posts.json`의 샘플 글을 실제 콘텐츠로 바꿉니다.
+3. `.env.local`의 `NEXT_PUBLIC_SITE_URL`을 실제 주소로 바꿉니다.
+4. `app/page.tsx`의 랜딩 화면을 수정합니다.
+
+## UI 컴포넌트 추가
+
+```bash
+npx shadcn@latest add tabs
+```
+
+이 프로젝트의 shadcn/ui는 Base UI 기반입니다. Radix 기반 예제와 다른 점이 하나 있습니다. 다른 요소로 렌더링할 때 `asChild` 대신 `render`를 씁니다.
+
+```tsx
+<DropdownMenuTrigger render={<Button variant="outline" />}>열기</DropdownMenuTrigger>
+```
+
+링크를 버튼 모양으로 만들 때는 `buttonVariants`를 씁니다.
+
+```tsx
+<Link href="/blog" className={buttonVariants({ size: "lg" })}>블로그</Link>
+```
+
+알림은 어디서든 `toast.add()`로 띄웁니다.
+
+```tsx
+import { toast } from "@/components/ui/toast"
+
+toast.add({ type: "success", title: "저장했습니다" })
+```
+
+## 데이터 계층
+
+페이지는 `lib/content`의 두 함수만 호출합니다.
+
+```ts
+import { getPosts, getPostBySlug } from "@/lib/content"
+```
+
+두 함수는 `'use cache'`로 캐시되며(유지 시간 `hours`), `posts` 태그가 붙어 있습니다.
+
+### 새 데이터 소스 추가 (Contentful, Sanity, Notion, Airtable 등)
+
+1. `lib/content/adapters/`에 `ContentAdapter`를 구현한 파일을 만듭니다.
+
+   ```ts
+   // lib/content/adapters/my-cms.ts
+   import type { ContentAdapter } from "../types"
+
+   export const myCmsAdapter: ContentAdapter = {
+     async getPosts() {
+       // CMS에서 가져와 Post[] 모양으로 변환
+     },
+     async getPostBySlug(slug) {
+       // 없으면 null 반환
+     },
+   }
+   ```
+
+2. `lib/content/index.ts`의 `adapters`에 등록합니다.
+
+   ```ts
+   const adapters = { json: jsonAdapter, "my-cms": myCmsAdapter }
+   ```
+
+3. `.env.local`에서 `CONTENT_SOURCE=my-cms`로 바꿉니다.
+
+### 캐시 재검증
+
+콘텐츠가 바뀌면 재검증 API를 호출합니다. `.env.local`에 `REVALIDATE_SECRET`을 설정해야 동작합니다.
+
+```bash
+curl -X POST http://localhost:3000/api/revalidate \
+  -H "x-revalidate-secret: <REVALIDATE_SECRET 값>"
+```
+
+## 알아 둘 점
+
+- **`params`는 Promise입니다.** `const { slug } = await params`로 받습니다.
+- **존재하지 않는 글 주소는 HTTP 200으로 응답합니다.** 404 화면과 `noindex` 메타 태그는 정상적으로 나갑니다. Cache Components에서 화면 전송이 시작된 뒤에는 상태 코드를 바꿀 수 없기 때문이며, Next.js 공식 동작입니다. 상태 코드 404가 꼭 필요하면 `proxy.ts`에서 처리하세요.
+- **Next.js 16은 이전 버전과 다른 점이 많습니다.** 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 문서를 확인하세요(`AGENTS.md` 참고).
