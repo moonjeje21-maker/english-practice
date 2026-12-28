@@ -46,8 +46,9 @@ export function LoginForm() {
     }
   }
 
+  // method="post": 화면이 준비되기 전에 제출돼도 입력값이 주소창에 남지 않게 합니다.
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate>
       <FieldGroup>
         <Field data-invalid={!!errors.email}>
           <FieldLabel htmlFor="email">이메일</FieldLabel>

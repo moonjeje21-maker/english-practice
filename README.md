@@ -15,6 +15,7 @@
 | [next-themes](https://github.com/pacocoursey/next-themes) | 0.4                                          | 다크 모드   |
 | [React Hook Form](https://react-hook-form.com)            | 7                                            | 폼 상태     |
 | [Zod](https://zod.dev)                                    | 4                                            | 입력 검증   |
+| [Playwright](https://playwright.dev)                      | 1                                            | 화면 테스트 |
 
 ## 시작하기
 
@@ -30,14 +31,16 @@ npm run dev
 
 ## 명령어
 
-| 명령어              | 설명                                                           |
-| ------------------- | -------------------------------------------------------------- |
-| `npm run dev`       | 개발 서버 실행                                                 |
-| `npm run build`     | 프로덕션 빌드                                                  |
-| `npm start`         | 빌드 결과 실행                                                 |
-| `npm run lint`      | Biome 린트·포맷 검사 (`next build`는 린트를 실행하지 않습니다) |
-| `npm run format`    | Biome으로 코드 포맷 정리                                       |
-| `npm run typecheck` | 라우트 타입 생성 후 타입 검사                                  |
+| 명령어                | 설명                                                           |
+| --------------------- | -------------------------------------------------------------- |
+| `npm run dev`         | 개발 서버 실행                                                 |
+| `npm run build`       | 프로덕션 빌드                                                  |
+| `npm start`           | 빌드 결과 실행                                                 |
+| `npm run lint`        | Biome 린트·포맷 검사 (`next build`는 린트를 실행하지 않습니다) |
+| `npm run format`      | Biome으로 코드 포맷 정리                                       |
+| `npm run typecheck`   | 라우트 타입 생성 후 타입 검사                                  |
+| `npm run test:e2e`    | Playwright 화면 테스트 (앱을 빌드해 3100번 포트에서 실행)      |
+| `npm run test:e2e:ui` | 테스트를 화면으로 보면서 실행                                  |
 
 ## 폴더 구조
 
@@ -101,6 +104,18 @@ content/
 2. `content/posts.json`의 샘플 글을 실제 콘텐츠로 바꿉니다.
 3. `.env.local`의 `NEXT_PUBLIC_SITE_URL`을 실제 주소로 바꿉니다.
 4. `app/(marketing)/page.tsx`의 랜딩 화면을 수정합니다.
+
+## 화면 테스트
+
+[Playwright](https://playwright.dev)로 실제 브라우저에서 주요 흐름을 검사합니다. 테스트는 `tests/`에 있습니다.
+
+```bash
+npm run test:e2e
+```
+
+- 데스크톱(Chromium, WebKit)과 모바일(Pixel 5, iPhone 12) 화면 크기로 돌립니다. Firefox는 GitHub Actions에서만 돌립니다.
+- 실패하면 `npx playwright show-report`로 보고서를 엽니다.
+- GitHub에 올리면 `.github/workflows/playwright.yml`이 같은 테스트를 자동으로 돌립니다.
 
 ## UI 컴포넌트 추가
 
