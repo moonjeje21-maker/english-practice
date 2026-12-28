@@ -22,6 +22,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { isActivePath, siteConfig } from "@/lib/site";
 
@@ -33,7 +34,15 @@ const icons: Record<AppNavIcon, LucideIcon> = {
   settings: SettingsIcon,
 };
 
+/** 모바일에서는 사이드바가 화면을 덮는 서랍이므로, 메뉴를 누르면 닫습니다. */
+function useCloseOnNavigate() {
+  const { setOpenMobile } = useSidebar();
+  return () => setOpenMobile(false);
+}
+
 function NavItems({ pathname }: { pathname: string | null }) {
+  const closeMobile = useCloseOnNavigate();
+
   return (
     <SidebarMenu>
       {siteConfig.appNav.map((item) => {
@@ -41,7 +50,7 @@ function NavItems({ pathname }: { pathname: string | null }) {
         return (
           <SidebarMenuItem key={item.href}>
             <SidebarMenuButton
-              render={<Link href={item.href} />}
+              render={<Link href={item.href} onClick={closeMobile} />}
               isActive={pathname !== null && isActivePath(pathname, item.href)}
               tooltip={item.label}
             >
@@ -61,12 +70,17 @@ function ActiveNavItems() {
 
 /** 앱 화면의 왼쪽 메뉴. Ctrl/⌘ + B로 접고 펼 수 있습니다. */
 export function AppSidebar() {
+  const closeMobile = useCloseOnNavigate();
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/dashboard" />}>
+            <SidebarMenuButton
+              size="lg"
+              render={<Link href="/dashboard" onClick={closeMobile} />}
+            >
               <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary font-heading text-sm font-semibold text-primary-foreground">
                 {siteConfig.name.slice(0, 1)}
               </span>
@@ -92,7 +106,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              render={<Link href="/" />}
+              render={<Link href="/" onClick={closeMobile} />}
               tooltip="사이트로 돌아가기"
             >
               <ArrowLeftIcon />

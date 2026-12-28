@@ -28,12 +28,22 @@ export function LoginForm() {
   });
 
   async function onSubmit(values: LoginValues) {
-    const result = await login(values);
-    toast.add({
-      type: result.ok ? "success" : "error",
-      title: result.ok ? "로그인했습니다" : "로그인하지 못했습니다",
-      description: result.message,
-    });
+    try {
+      const result = await login(values);
+      toast.add({
+        type: result.ok ? "success" : "error",
+        title: result.ok ? "로그인했습니다" : "로그인하지 못했습니다",
+        description: result.message,
+      });
+    } catch (error) {
+      // 네트워크가 끊겼거나 서버가 응답하지 못한 경우입니다.
+      console.error(error);
+      toast.add({
+        type: "error",
+        title: "요청을 보내지 못했습니다",
+        description: "네트워크 상태를 확인하고 다시 시도해 주세요.",
+      });
+    }
   }
 
   return (

@@ -14,6 +14,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
 
 type ConfirmDialogProps = {
   /** 팝업을 여는 요소. 예: <Button variant="destructive">삭제</Button> */
@@ -24,7 +25,10 @@ type ConfirmDialogProps = {
   cancelLabel?: string;
   /** 삭제처럼 되돌릴 수 없는 동작이면 true */
   destructive?: boolean;
-  /** 확인을 눌렀을 때 실행됩니다. Promise를 돌려주면 끝날 때까지 버튼이 잠깁니다. */
+  /**
+   * 확인을 눌렀을 때 실행됩니다. Promise를 돌려주면 끝날 때까지 팝업이 잠깁니다.
+   * 실패(throw)하면 팝업을 열어 둔 채 오류 알림을 띄웁니다.
+   */
   onConfirm: () => void | Promise<void>;
 };
 
@@ -46,13 +50,26 @@ export function ConfirmDialog({
     try {
       await onConfirm();
       setOpen(false);
+    } catch (error) {
+      console.error(error);
+      toast.add({
+        type: "error",
+        title: "처리하지 못했습니다",
+        description: "잠시 후 다시 시도해 주세요.",
+      });
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        // 처리 중에는 Esc 등으로 닫히지 않게 합니다.
+        if (!pending) setOpen(next);
+      }}
+    >
       <AlertDialogTrigger render={trigger} />
       <AlertDialogContent>
         <AlertDialogHeader>
