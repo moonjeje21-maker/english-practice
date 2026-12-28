@@ -13,6 +13,8 @@
 | [Lucide React](https://lucide.dev)                        | 1                                            | 아이콘      |
 | [Biome](https://biomejs.dev)                              | 2                                            | 린트, 포맷  |
 | [next-themes](https://github.com/pacocoursey/next-themes) | 0.4                                          | 다크 모드   |
+| [React Hook Form](https://react-hook-form.com)            | 7                                            | 폼 상태     |
+| [Zod](https://zod.dev)                                    | 4                                            | 입력 검증   |
 
 ## 시작하기
 
@@ -41,30 +43,64 @@ npm run dev
 
 ```
 app/
-  layout.tsx            # 공통 레이아웃 (테마, 헤더, 푸터, 알림)
-  page.tsx              # 랜딩 페이지
-  blog/                 # 목록, 상세([slug]), 로딩 화면
+  layout.tsx            # 최상위 틀 (글꼴, 테마, 알림). 헤더·푸터는 여기 두지 않습니다
+  (marketing)/          # 소개용 화면: 헤더 + 본문 + 푸터
+    page.tsx            #   랜딩 페이지 (/)
+    blog/               #   목록, 상세([slug]), 로딩 화면
+  (auth)/               # 로그인용 화면: 가운데 정렬
+    login/              #   폼 검증 예제 (/login)
+  (app)/                # 앱 화면: 사이드바 + 상단 바
+    dashboard/          #   대시보드 예제 (/dashboard)
+    settings/           #   설정 예제 (/settings)
   api/revalidate/       # 캐시 재검증 API
-  error.tsx             # 에러 화면
-  not-found.tsx         # 404 화면
+  error.tsx, not-found.tsx
   sitemap.ts, robots.ts
 components/
-  ui/                   # shadcn/ui 컴포넌트
-  layout/               # 헤더, 푸터, 모바일 메뉴
-  theme-provider.tsx, mode-toggle.tsx
+  ui/                   # 1층: shadcn/ui 기본 요소
+  common/               # 2층: 기본 요소를 묶은 공통 블록
+  layout/               # 3층: 헤더, 푸터, 사이드바 등 화면 틀
+  blog/, demo/          # 특정 기능 전용 컴포넌트
+hooks/                  # 공용 훅
 lib/
   site.ts               # 사이트 이름, 설명, 메뉴
+  validations/          # 입력 검증 규칙 (zod)
   content/              # 데이터 계층
 content/
   posts.json            # 샘플 데이터
 ```
+
+괄호가 붙은 폴더(`(marketing)` 등)는 주소에 나타나지 않습니다. 화면 틀을 나누는 용도입니다.
+
+## 컴포넌트 계층
+
+아래층만 가져다 쓰는 것이 규칙입니다. 예를 들어 `ui/`는 `common/`을 가져오지 않습니다.
+
+| 층  | 위치                 | 역할                                     | 예                                                                  |
+| --- | -------------------- | ---------------------------------------- | ------------------------------------------------------------------- |
+| 1   | `components/ui/`     | shadcn/ui 원본. 가급적 수정하지 않습니다 | `Button`, `Field`, `Table`                                          |
+| 2   | `components/common/` | 여러 화면에서 쓰는 조합                  | `Container`, `PageHeader`, `Section`, `EmptyState`, `ConfirmDialog` |
+| 3   | `components/layout/` | 화면의 틀                                | `Header`, `Footer`, `AppSidebar`, `AuthShell`                       |
+| 4   | `app/`               | 실제 페이지와 데이터                     | 홈, 블로그, 대시보드                                                |
+
+- 가로 폭과 좌우 여백은 `Container`로 맞춥니다. 페이지에서 `max-w-*`를 직접 쓰지 않습니다.
+- 새 페이지는 화면 종류에 맞는 그룹 폴더 안에 만들면 틀이 자동으로 적용됩니다.
+
+## 폼과 입력 검증
+
+폼은 [React Hook Form](https://react-hook-form.com), 검증은 [Zod](https://zod.dev)를 씁니다. 예제는 `app/(auth)/login/`에 있습니다.
+
+1. `lib/validations/`에 zod 규칙을 만듭니다.
+2. 폼에서 `zodResolver(규칙)`으로 연결하고, 오류는 `<FieldError errors={[errors.필드]} />`로 보여 줍니다.
+3. 서버 액션에서 같은 규칙으로 한 번 더 검증합니다. 서버 액션은 화면을 거치지 않고도 호출할 수 있기 때문입니다.
+
+로그인 예제는 검증까지만 동작합니다. 실제 인증은 연결되어 있지 않고, `/dashboard`와 `/settings`도 누구나 열 수 있습니다.
 
 ## 새 프로젝트로 바꾸는 순서
 
 1. `lib/site.ts`에서 사이트 이름, 설명, 메뉴를 수정합니다.
 2. `content/posts.json`의 샘플 글을 실제 콘텐츠로 바꿉니다.
 3. `.env.local`의 `NEXT_PUBLIC_SITE_URL`을 실제 주소로 바꿉니다.
-4. `app/page.tsx`의 랜딩 화면을 수정합니다.
+4. `app/(marketing)/page.tsx`의 랜딩 화면을 수정합니다.
 
 ## UI 컴포넌트 추가
 

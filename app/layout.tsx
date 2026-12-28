@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteConfig } from "@/lib/site";
 
 import "./globals.css";
@@ -35,6 +34,10 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * 모든 화면이 공유하는 최상위 틀. 글꼴, 테마, 알림처럼 전역으로 필요한 것만 둡니다.
+ * 헤더와 푸터 같은 화면 틀은 (marketing), (auth), (app) 그룹의 layout.tsx에 있습니다.
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -49,9 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <TooltipProvider>{children}</TooltipProvider>
           <Toaster />
         </ThemeProvider>
       </body>
