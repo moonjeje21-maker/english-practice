@@ -7,8 +7,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { PostGrid } from "@/components/post-card";
-import { ToastDemo } from "@/components/toast-demo";
+import { PostGrid } from "@/components/blog/post-card";
+import { Container } from "@/components/common/container";
+import { Section } from "@/components/common/section";
+import { ToastDemo } from "@/components/demo/toast-demo";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -46,7 +48,7 @@ export default async function HomePage() {
   const posts = await getPosts();
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-4 py-16">
+    <Container className="flex flex-col gap-16 py-16">
       <section className="flex flex-col items-start gap-6">
         <h1 className="font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
           웹 개발을 바로 시작하는 {siteConfig.name}
@@ -76,20 +78,19 @@ export default async function HomePage() {
         ))}
       </section>
 
-      <section className="flex flex-col gap-6">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="font-heading text-2xl font-semibold tracking-tight">
-            최근 글
-          </h2>
+      <Section
+        title="최근 글"
+        action={
           <Link
             href="/blog"
             className="text-sm text-muted-foreground hover:text-foreground"
           >
             전체 보기
           </Link>
-        </div>
+        }
+      >
         <PostGrid posts={posts.slice(0, 3)} />
-      </section>
-    </div>
+      </Section>
+    </Container>
   );
 }

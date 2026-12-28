@@ -8,13 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Requires Node.js 20.18.1+. Copy `.env.example` to `.env.local` before the first run.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Dev server (Turbopack) at http://localhost:3000 |
-| `npm run build` | Production build. Does **not** run lint. |
-| `npm run lint` | `biome check`: lint, format check and import ordering. `npx biome check --write` applies safe fixes. |
-| `npm run format` | `biome format --write` |
-| `npm run typecheck` | `next typegen && tsc --noEmit` |
+`npm run build` does **not** run lint. `npx biome check --write` applies safe lint fixes.
 
 There is no test runner. Verify changes with `npm run lint`, `npm run typecheck` and `npm run build`.
 
@@ -22,7 +16,7 @@ There is no test runner. Verify changes with `npm run lint`, `npm run typecheck`
 
 ## Stack
 
-Next.js 16.5 (App Router, Turbopack), React 19, TypeScript 7, Tailwind CSS 4, shadcn/ui on Base UI, Biome 2. The project is a starter kit (landing page plus a sample blog); the README is in Korean, as are UI strings, code comments and error messages. Keep new ones in Korean.
+The project is a starter kit (landing page, sample blog, login form example and app-shell dashboard example); the README is in Korean, as are UI strings, code comments and error messages. Keep new ones in Korean.
 
 ## Architecture
 
@@ -38,25 +32,43 @@ Next.js 16.5 (App Router, Turbopack), React 19, TypeScript 7, Tailwind CSS 4, sh
 
 Pages only call `getPosts()` and `getPostBySlug()` from `@/lib/content`. They never import an adapter or `content/posts.json` directly.
 
-- `lib/content/index.ts` holds the two cached functions (`"use cache"`, `cacheLife("hours")`, tag `POSTS_TAG = "posts"`) and the `adapters` registry. The `CONTENT_SOURCE` env var picks the adapter (default `json`); an unknown value throws.
-- `lib/content/types.ts` defines `Post` and the `ContentAdapter` interface.
 - To add a data source: implement `ContentAdapter` in `lib/content/adapters/`, register it in `adapters`, set `CONTENT_SOURCE`.
-- `POST /api/revalidate` with header `x-revalidate-secret` calls `revalidateTag(POSTS_TAG, "max")`. It returns 503 if `REVALIDATE_SECRET` is unset and 401 on a mismatch.
-
 ### Site config
 
 `lib/site.ts` (`siteConfig`) is the single source for site name, description, URL (`NEXT_PUBLIC_SITE_URL`) and nav items. The root layout metadata, header, footer, `sitemap.ts` and `robots.ts` read from it.
 
+### Route groups and layouts
+
+`app/layout.tsx` is the single root layout and holds only global providers (theme, `TooltipProvider`, `<Toaster />`). Page chrome lives in route-group layouts:
+
+- `(marketing)`: `Header` + `<main>` + `Footer`. Landing page and blog.
+- `(auth)`: `AuthShell` (centered card). `/login`.
+- `(app)`: `SidebarProvider` + `AppSidebar` + `AppHeader`. `/dashboard`, `/settings`.
+
+Put a new page in the group whose chrome it needs. `LayoutProps`/`PageProps` route literals omit the group folder (`LayoutProps<"/">` for a group layout). `(auth)` and `(app)` set `robots: { index: false }`. No auth is wired up: `/dashboard` and `/settings` are public, and the `login` server action only validates.
+
+Any client component that calls `usePathname` in a layout must sit under `<Suspense>` (see `MainNav`, `AppSidebar`, `AppHeader`): `/blog/[slug]` has fallback params, and the build fails otherwise.
+
+### Component layers
+
+Imports go downward only: `app/` → `components/layout/` → `components/common/` → `components/ui/`.
+
+- `components/common/`: `Container` (use it instead of hand-written `max-w-* px-4`), `PageHeader` (the page's only `h1`), `Section`, `EmptyState`, `ConfirmDialog`, `ErrorState`, `NotFoundState`.
+- `components/blog/`, `components/demo/`: feature-specific components.
+- Nav data (`nav`, `appNav`, `footer`) lives in `siteConfig`; `appNav` icon names are mapped to Lucide icons in `components/layout/app-sidebar.tsx`.
+
+### Forms
+
+React Hook Form + Zod 4 via `@hookform/resolvers/zod`. Schemas live in `lib/validations/` and are shared by the client form and the server action, which must re-validate. Render errors with `<FieldError errors={[errors.name]} />` from `components/ui/field`. Reference: `app/(auth)/login/`.
+
 ### UI
 
 - `components/ui/` holds shadcn/ui components (style `base-nova`) built on `@base-ui/react`, **not Radix**. Add more with `npx shadcn@latest add <name>`.
+- `shadcn add` output is unformatted and prompts before overwriting shared files. Run `npx shadcn add <name> --yes --overwrite </dev/null`, then `npx biome check --write components hooks`; overwritten files come back identical after formatting. `biome.json` has an override that relaxes a few a11y/suspicious rules for `components/ui/**` only.
 - Base UI uses the `render` prop where Radix examples use `asChild`: `<DropdownMenuTrigger render={<Button variant="outline" />}>`.
 - To style a link as a button, use `buttonVariants(...)` on `<Link>`.
 - Toasts: `import { toast } from "@/components/ui/toast"`, then `toast.add({ type: "success", title: "..." })`. `<Toaster />` is mounted in the root layout.
 - Tailwind 4 has no `tailwind.config`. Theme tokens live in `app/globals.css` (`@theme inline`), and CSS is processed through the `@tailwindcss/turbopack` loader configured in `next.config.ts`.
-- Dark mode uses `next-themes` with the `class` attribute.
-- Path alias: `@/*` maps to the repo root.
-
 ### Tooling
 
 - Biome is the only linter and formatter (no ESLint or Prettier): 2-space indent, organized imports, `next` and `react` lint domains.

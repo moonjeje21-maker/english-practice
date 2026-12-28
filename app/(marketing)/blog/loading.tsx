@@ -1,8 +1,9 @@
+import { Container } from "@/components/common/container";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function BlogLoading() {
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-12">
+    <Container className="flex flex-col gap-8 py-12">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-9 w-32" />
         <Skeleton className="h-5 w-64" />
@@ -12,6 +13,6 @@ export default function BlogLoading() {
           <Skeleton key={key} className="h-44 rounded-xl" />
         ))}
       </div>
-    </div>
+    </Container>
   );
 }
